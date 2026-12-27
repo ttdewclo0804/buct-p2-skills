@@ -46,9 +46,11 @@ PDF/PNG 导出（分辨率/字体/图层可用）；输出 `entity_list.md`、`e
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
-  "case_id": "<原样保留>",
+  "case_id": "<原样复制自 /input/case.json>",
+  "output_contract": { "<原样保留 /input/case.json 中 output_contract 的全部字段与值>": "" },
   "status": "success|partial|failed",
   "task_type": "biological-mechanism-pathway-drawing",
+  "deliverables": ["figure.svg", "figure.png", "figure.pdf", "entity_list.md", "edge_list.md"],
   "result": {
     "entities": [{"id": "", "name": "", "category": "gene|protein|complex|cell_type|compartment", "source": ""}],
     "edges": [{"from": "", "to": "", "type": "activate|inhibit|bind|phosphorylate|ubiquitinate|recruit|transport", "evidence": "confirmed|uncertain", "source": ""}],
@@ -60,12 +62,20 @@ PDF/PNG 导出（分辨率/字体/图层可用）；输出 `entity_list.md`、`e
   "checks": {"entities_disambiguated": true, "interaction_semantics_distinct": true, "topology_correct": true, "legend_data_consistent": true, "editable_and_traced": true}
 }
 ```
-保留 `output_contract` 全部字段。
+`case_id` 与 `output_contract` 必须原样复制自输入，`output_contract` 全部字段逐条保留；`deliverables` 列出本案例实际产出的文件路径（相对 `/app/output`）；`status` 只填 `success|partial|failed`，如实反映完成度；`sources`/`uncertainty`/`change_records` 诚实记录，不静默。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 case_id、output_contract）、`/input/task.md`；定位并实际读取全部材料文件（机制文字/论文/数据表/PDF/模板/草图）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：材料→真实解析实体与关系；绘图→真实生成可编辑 SVG 源文件与 PNG/PDF 渲染预览；记录脚本/命令/退出码/日志。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 可编辑源文件 `figure.svg`（分层、命名清晰、文字可编辑、箭头语义可区分）② 渲染预览与导出件 `figure.png`（≥300dpi）、`figure.pdf`（字体嵌入）③ 实体/关系/数据映射清单 `entity_list.md` + `edge_list.md`（含命名依据、消歧、证据强度，可回溯来源）④ `result.json`（case_id + output_contract + deliverables + honest status/sources/uncertainty/change_records）。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 `uncertainty`/`change_records`，不静默。
 
 ## 异常处理
 - 输入缺方向信息/实体名称歧义：标 uncertainty 或“待确认”，不硬画。
 - 数据与图示矛盾：修正图不改数据，记录。
 - 图面元素过多不可读：分层/分面/省略并说明。
+- 预算不足：按 Phase 顺序先交付基础图稿（实体清单 + 边清单 + SVG + 渲染 + result.json），再增量补图例/拓扑细化；已交付边界写进 change_records。
 
 ## 最小调用示例（示例，非正式案例结果）
 ```text
