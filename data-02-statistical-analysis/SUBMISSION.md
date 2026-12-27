@@ -9,5 +9,5 @@
 输出：`cleaned_data.csv`、`analysis.py`、`run.log`（包版本+种子+命令）、`report.md`、结构化 `result.json`（含 case_id、output_contract 全字段、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：统计量/自由度/p/效应量/CI 数值正确且方法匹配设计；缺失不当 0、重复先去除；假设检验规范化、多重比较校正；每个数字可沿代码+日志+种子复算；效应量与区间绑定到具体结论，区分统计显著与实际意义。
+相比基础 Agent：统计量/自由度/p/效应量/CI 数值正确且方法匹配设计；缺失不当 0、重复先去除；假设检验规范化、多重比较校正；每个数字可沿代码+日志+种子复算；效应量与区间绑定到具体结论，区分统计显著与实际意义。本轮针对 outcome=partial 做了端到端闭环强化：三案例全部产出基础交付物 + 每案例交付文件清单 + 执行自查表（resources/execution_checklist.md），并把 deliverables 写进 result.json 供直接核对完整性。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
