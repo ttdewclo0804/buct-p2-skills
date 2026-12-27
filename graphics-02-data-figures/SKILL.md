@@ -46,9 +46,11 @@ description: 科研数据图表生成与编辑：把源数据字段映射为柱�
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
-  "case_id": "<原样保留>",
+  "case_id": "<原样复制自 /input/case.json>",
+  "output_contract": { "<原样保留 /input/case.json 中 output_contract 的全部字段与值>": "" },
   "status": "success|partial|failed",
   "task_type": "scientific-data-chart-authoring",
+  "deliverables": ["figure.svg", "figure.png", "figure.pdf", "data_glyph_map.md"],
   "result": {
     "data_profile": {"fields": [], "units": {}, "n": 0, "missing_handled": ""},
     "glyph_map": [{"glyph": "", "series": "", "field": "", "row_range": "", "agg": ""}],
@@ -60,12 +62,20 @@ description: 科研数据图表生成与编辑：把源数据字段映射为柱�
   "checks": {"glyphs_traced": true, "axes_units_correct": true, "legend_series_aligned": true, "entities_named_correctly": true, "editable_and_exported": true}
 }
 ```
-保留 `output_contract` 全部字段。
+`case_id` 与 `output_contract` 必须原样复制自输入，`output_contract` 全部字段逐条保留；`deliverables` 列出本案例实际产出的文件路径（相对 `/app/output`）；`status` 只填 `success|partial|failed`，如实反映完成度；`sources`/`uncertainty`/`change_records` 诚实记录，不静默。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 case_id、output_contract）、`/input/task.md`；定位并实际读取全部材料文件（数据表/数据字典/PDF/模板/草图）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：数据→真实读入并计算；代码→真实运行并记录命令/退出码/日志；查询→真实连接并执行；绘图/文档→真实生成可编辑源文件与渲染预览。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 可编辑源文件 `figure.svg`（分层、文字可编辑、图元可选中）② 渲染预览与导出件 `figure.png`（≥300dpi）、`figure.pdf`（字体嵌入）③ 数据映射清单 `data_glyph_map.md`（图元→字段/行号可回溯来源）④ `result.json`（case_id + output_contract + deliverables + honest status/sources/uncertainty/change_records）。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 `uncertainty`/`change_records`，不静默。
 
 ## 异常处理
 - 数据缺列/空值/量级异常：标 uncertainty，不静默补齐或改数。
 - 标签过长/字体缺失/中文乱码：换字体/缩写并记录；遮挡则调整布局。
 - 导出失败：标 partial，保留现场，不交付坏文件。
+- 预算不足：按 Phase 顺序先交付基础图件（源文件 + 渲染 + 映射 + result.json），再增量增强样式/校验；已交付边界写进 change_records。
 
 ## 最小调用示例（示例，非正式案例结果）
 ```text
