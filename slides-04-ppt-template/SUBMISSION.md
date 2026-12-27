@@ -9,5 +9,5 @@
 输出：`slides.pptx`、`slides.pdf`、`template_map.md`（版式/占位符/继承）、`deviation_log.md`（逐页偏差）、`result.json`（含 case_id、output_contract、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：指定模板被真实套用（母版/版式/占位符继承可查）；页内内容与源论文图表一致；图表等比不拉伸、编号引用统一；整册页脚页码字号一致；pptx 与 PDF 导出逐页一致，可复跑逐页核对。
+相比基础 Agent：指定模板被真实套用（母版/版式/占位符继承可查）；页内内容与源论文图表一致；图表等比不拉伸、编号引用统一；整册页脚页码字号一致；pptx 与 PDF 导出逐页一致，可复跑逐页核对。本轮针对 outcome=partial 做了端到端闭环强化（三案例全部产出基础交付物 + 交付文件清单 + 自查表）。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
