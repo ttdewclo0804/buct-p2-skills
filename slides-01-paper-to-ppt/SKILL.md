@@ -41,14 +41,23 @@ description: 论文转学术 PPT：先提取研究问题/方法/结果/限制形
 生成可编辑 pptx；导出 PDF/PNG 预览检查字体、图形、项目符号、溢出；记录页级证据映射。
 
 ### Phase 6：交付
-输出 `/app/output/`：`slides.pptx`、`slides.pdf`（渲染预览）、`slide_source_map.md`（每页→论文图/表/章节/页码）、`result.json`。
+输出 `/app/output/`：`slides.pptx`（可编辑源文件）、`slides.pdf`（渲染预览）、`slides_preview/`（逐页 PNG 预览）、`slide_source_map.md`（页级证据映射：每页→论文图/表/章节/页码）、`speaker_notes.md`（讲解备注：过渡/强调/被问补充证据，与页面文字不重复）、`result.json`。
 
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
-  "case_id": "<原样保留>",
+  "case_id": "<原样复制自 /input/case.json>",
+  "output_contract": {"<逐项原样保留 /input/case.json 的 output_contract 全部字段>"},
   "status": "success|partial|failed",
   "task_type": "paper-to-academic-slides",
+  "deliverables": [
+    "slides.pptx",
+    "slides.pdf",
+    "slides_preview/slide_01.png",
+    "slide_source_map.md",
+    "speaker_notes.md",
+    "result.json"
+  ],
   "result": {
     "narrative": [{"section": "question|method|result|limitation", "points": [], "source": ""}],
     "slides": [{"no": 0, "claim": "", "evidence": "", "source_loc": "", "notes": "", "layout": ""}],
@@ -60,7 +69,14 @@ description: 论文转学术 PPT：先提取研究问题/方法/结果/限制形
   "checks": {"narrative_matches_contribution": true, "per_page_claim": true, "figures_cited_correctly": true, "template_applied": true, "export_intact": true}
 }
 ```
-保留 `output_contract` 全部字段。
+- `case_id` 必须原样复制自输入；`output_contract` 字段逐项原样保留；`deliverables` 列出本案例实际产出的文件路径（完整性可被直接核对）。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 case_id、output_contract）、`/input/task.md`；定位并实际读取全部材料文件（论文 PDF、master/layout 模板、起始 deck、字体、听众/时长/页数约束）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证每个案例都产出可用的基础交付物（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：论文→真实读入 PDF 并定位图/表/章节/页码；pptx→真实套用 master/layout 生成可编辑源文件；渲染→真实导出 PDF/PNG 并检查字体/溢出/裁切。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 可编辑 `slides.pptx`（真实套用母版/版式）② 渲染预览 `slides.pdf` + `slides_preview/`（逐页 PNG）③ 页级证据映射 `slide_source_map.md`（每页→论文图/表/章节/页码）④ 讲解备注 `speaker_notes.md`（过渡/强调/被问补充证据，与页面文字不重复）⑤ `result.json`。核心红线：重组叙事不逐节搬运；每页一个主张+证据挂载；图表编号与引用对得上；数字/单位/结论不改写；模板约束真实套用；备注与页面分离；导出不崩版。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 图表无法提取/公式为图片/PDF 加密：标 uncertainty，保留原文引用，不伪造。
