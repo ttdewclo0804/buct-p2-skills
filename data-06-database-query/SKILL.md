@@ -49,6 +49,7 @@ description: 科研数据库查询与跨表分析：先读数据字典与 schema
   "case_id": "<原样保留>",
   "status": "success|partial|failed",
   "task_type": "research-database-query-analysis",
+  "deliverables": ["query_1.sql", "results_1.csv", "schema_map.yaml", "run.log", "result.json"],
   "result": {
     "connection": {"source": "", "permission": "readonly|readwrite", "snapshot_version": ""},
     "schema_map": [{"table": "", "column": "", "dtype": "", "unit": "", "meaning": "", "key": ""}],
@@ -62,7 +63,14 @@ description: 科研数据库查询与跨表分析：先读数据字典与 schema
   "checks": {"schema_read": true, "types_correct": true, "join_keys_correct": true, "no_row_inflation": true, "traceable_to_query": true, "reproducible": true}
 }
 ```
-保留 `output_contract` 全部字段。
+保留 `output_contract` 全部字段；`deliverables` 列出本案例实际产出的文件路径（相对 `/app/output`），须与磁盘文件逐一对应。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并实际读取全部材料文件（SQLite 数据快照/数据字典/CSV/字段说明）。不依据文件名标签臆测库表内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：数据库→真实连接并执行查询，记录连接对象、SQL、退出码、返回行数、执行时间；不用"像 SQL 的文本"或手填数字冒充可执行查询。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 数据/结果文件（`results_*.csv`、清洗表）② 查询/分析代码（`query_*.sql`）③ `run.log`（命令 + sqlite3/pandas 版本 + 退出码 + 行数）④ 图表（如适用）⑤ 来源/字段/规则映射（`schema_map.yaml`）⑥ `result.json`。数据口径先读字典，缺失不当 0、不静默删除，方法匹配任务设计。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 连接失败/权限不足：`status=failed`，保留失败现场，不猜参数、不越权。
