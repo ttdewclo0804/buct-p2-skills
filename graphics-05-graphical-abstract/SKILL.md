@@ -47,8 +47,10 @@ description: 制作可编辑的科研图形摘要：从研究材料提取问题/
 ```json
 {
   "case_id": "<原样保留>",
+  "output_contract": "<原样保留全部字段>",
   "status": "success|partial|failed",
   "task_type": "editable-graphical-abstract",
+  "deliverables": ["/app/output/figure.svg", "/app/output/figure.png", "/app/output/figure.pdf", "/app/output/panel_plan.md", "/app/output/source_map.md"],
   "result": {
     "panel_plan": [{"panel": "", "point": "", "source": "", "on_figure": true}],
     "entities": [{"id": "", "name": "", "category": "", "source": ""}],
@@ -61,7 +63,19 @@ description: 制作可编辑的科研图形摘要：从研究材料提取问题/
   "checks": {"four_elements_present": true, "entities_relations_correct": true, "encoding_legend_consistent": true, "editable_and_stable": true, "export_compliant": true}
 }
 ```
-保留 `output_contract` 全部字段。
+保留 `output_contract` 全部字段；`deliverables` 列出本案例实际产出的文件路径，供“完整性”直接核对。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 case_id、output_contract）、`/input/task.md`；定位并实际读取全部材料文件（研究描述/实验记录/论文图表/PDF/数据表）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：真实读入材料抽取实体/关系/数据；真实运行绘图/导出命令并记录命令/退出码/日志；真实生成可编辑源文件与渲染预览。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：
+   ① 可编辑源文件 SVG（分层、文字可编辑）
+   ② 渲染预览 PNG/PDF
+   ③ 实体/关系/来源映射清单（`panel_plan.md` + `source_map.md`，可回溯来源）
+   ④ result.json（含 deliverables 路径列表）。
+   每个实体/箭头/数值/图元必须能回到来源材料；不编造来源不存在的内容；导出检查字体/分辨率/色彩。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 材料缺关键数值/实体歧义：标 uncertainty，不补造数值。
