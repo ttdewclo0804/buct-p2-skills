@@ -41,14 +41,24 @@ description: 学术 PPT 模板与格式适配：识别模板母版/版式/占位
 整册统一应用规则；导出 PDF/PNG，逐页核对与 pptx 一致（字体/图片/备注）。
 
 ### Phase 6：交付
-输出 `/app/output/`：`slides.pptx`、`slides.pdf`、`template_map.md`（版式/占位符/继承）、`deviation_log.md`（逐页偏差）、`result.json`。
+输出 `/app/output/`：`slides.pptx`（可编辑，真实继承母版/版式/占位符，保留/迁移讲解备注）、`slides.pdf` / `slides_preview_*.png`（渲染预览）、`template_map.md`（版式/占位符/继承）、`slide_source_map.md`（页级证据映射：每页→源论文图/表/章节/页码）、`notes_map.md`（每页讲解备注迁移核对）、`deviation_log.md`（逐页偏差）、`result.json`。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并实际读取全部材料文件（源论文 PDF、图表、目标模板 pptx、起始 deck）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证每个案例都产出可用的基础交付物（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：真实解析模板母版/版式/占位符继承关系；真实生成可编辑 pptx 与渲染预览 PDF/PNG；真实记录导出命令/退出码/日志与逐页偏差。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：
+   ① 可编辑 `slides.pptx`（真实套用母版/版式，保留/迁移讲解备注）② 渲染预览 `slides.pdf` / `slides_preview_*.png` ③ 页级证据映射 `slide_source_map.md`（每页→源论文图/表/章节/页码）④ 讲解备注 `notes_map.md`（每页备注迁移核对 + pptx notes）⑤ `result.json`；格式适配另附 `template_map.md` 与 `deviation_log.md`。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 `uncertainty`/`change_records`，不静默。
 
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
-  "case_id": "<原样保留>",
+  "case_id": "<原样复制自输入>",
   "status": "success|partial|failed",
   "task_type": "academic-slide-template-adaptation",
+  "output_contract": { "<输入 output_contract 全部字段原样保留>" },
+  "deliverables": ["slides.pptx", "slides.pdf", "template_map.md", "slide_source_map.md", "notes_map.md", "deviation_log.md", "result.json"],
   "result": {
     "template_map": [{"layout": "", "placeholder": "", "inherited_from": "", "used": true}],
     "layout_rules": {"font_sizes": [], "spacing": "", "page_footer": ""},
@@ -61,7 +71,7 @@ description: 学术 PPT 模板与格式适配：识别模板母版/版式/占位
   "checks": {"template_inherited": true, "layout_within_margins": true, "fonts_colors_ok": true, "figures_adapted": true, "batch_consistent_and_export_intact": true}
 }
 ```
-保留 `output_contract` 全部字段。
+`case_id` 必须原样复制自输入；`output_contract` 全部字段原样保留；`deliverables` 列出本案例实际产出的文件路径（相对 `/app/output`，必须真实存在）。
 
 ## 异常处理
 - 模板缺版式/占位符缺失：用替代版式并记录，不覆盖母版。
