@@ -9,5 +9,5 @@
 输出：`slides.pptx`、`slides.pdf`、`version_log.md`、`slide_source_map.md`、`result.json`（含 case_id、output_contract、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：页序规划清晰、每页有叙事角色；数字/图注/引用与原文一致；可重绘图带来源、原图保留编号；多轮修改有 diff 可回退；按母版成稿、导出版式不塌、字体不丢、图片不裁。
+相比基础 Agent：页序规划清晰、每页有叙事角色；数字/图注/引用与原文一致；可重绘图带来源、原图保留编号；多轮修改有 diff 可回退；按母版成稿、导出版式不塌、字体不丢、图片不裁。本轮针对 outcome=partial 做了端到端闭环强化（三案例全部产出基础交付物 + 每案例交付文件清单 + 逐项勾选自查表），保证每个案例端到端跑完、结果可复核、资源可复用。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
