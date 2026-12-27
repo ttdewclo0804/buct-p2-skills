@@ -41,14 +41,24 @@ description: 按听众与时长组织学术汇报：先明确报告目标（让�
 按模板生成页级内容与备注；导出渲染检查；写页级证据映射。
 
 ### Phase 6：交付
-输出 `/app/output/`：`slides.pptx`、`slides.pdf`、`talk_plan.md`（目标/听众/叙事/问答）、`slide_source_map.md`、`result.json`。
+输出 `/app/output/`：`slides.pptx`（可编辑，真实套用母版/版式，含讲解备注）、`slides.pdf` / `slides_preview_*.png`（渲染预览）、`talk_plan.md`（目标/听众/叙事/问答 + 讲解备注）、`slide_source_map.md`（页级证据映射：每页→论文图/表/章节/页码）、`result.json`。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并实际读取全部材料文件（论文 PDF、图/表、模板、起始 deck）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证每个案例都产出可用的基础交付物（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：真实读入论文/材料并逐页提取主张与证据；真实生成可编辑 pptx 与渲染预览 PDF/PNG；真实记录导出命令/退出码/日志。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：
+   ① 可编辑 `slides.pptx`（真实套用母版/版式，含讲解备注）② 渲染预览 `slides.pdf` / `slides_preview_*.png` ③ 页级证据映射 `slide_source_map.md`（每页→论文图/表/章节/页码）④ 讲解备注 `talk_plan.md`（含目标/听众/叙事/问答）⑤ `result.json`。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 `uncertainty`/`change_records`，不静默。
 
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
-  "case_id": "<原样保留>",
+  "case_id": "<原样复制自输入>",
   "status": "success|partial|failed",
   "task_type": "academic-talk-organization",
+  "output_contract": { "<输入 output_contract 全部字段原样保留>" },
+  "deliverables": ["slides.pptx", "slides.pdf", "slide_source_map.md", "talk_plan.md", "result.json"],
   "result": {
     "goal": {"objective": "", "page_count": 0, "time_min": 0, "conclusion_strength": ""},
     "audience": {"prior_knowledge": "", "concerns": [], "background_ratio": ""},
@@ -62,7 +72,7 @@ description: 按听众与时长组织学术汇报：先明确报告目标（让�
   "checks": {"goal_defined": true, "audience_adapted": true, "per_page_claim": true, "claims_traced": true, "qa_prepared": true}
 }
 ```
-保留 `output_contract` 全部字段。
+`case_id` 必须原样复制自输入；`output_contract` 全部字段原样保留；`deliverables` 列出本案例实际产出的文件路径（相对 `/app/output`，必须真实存在）。
 
 ## 异常处理
 - 论文缺图/图表分辨率不足/公式符号丢失：标 uncertainty，引用原文或备用页，不编造。
