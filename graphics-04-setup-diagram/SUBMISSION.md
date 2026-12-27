@@ -9,5 +9,5 @@
 输出：`figure.svg/pdf/png`、`structure_step_flow.md`、`source_map.md`、`result.json`（含 case_id、output_contract、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：部件/管路/接口与材料一致；箭头方向、分流合流、回流与废料出口正确；步骤编号与正文逐条对照；技术路线按阶段推进；交付可编辑源文件 + 合规导出；可复跑出同一张图。
+相比基础 Agent：部件/管路/接口与材料一致；箭头方向、分流合流、回流与废料出口正确；步骤编号与正文逐条对照；技术路线按阶段推进；交付可编辑源文件 + 合规导出；可复跑出同一张图。本轮针对 outcome=partial 做了端到端闭环强化（三案例全部产出基础交付物 + 交付文件清单 + 自查表）。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
