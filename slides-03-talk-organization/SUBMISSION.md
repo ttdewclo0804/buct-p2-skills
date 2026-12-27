@@ -9,5 +9,5 @@
 输出：`slides.pptx`、`slides.pdf`、`talk_plan.md`（目标/听众/叙事/问答）、`slide_source_map.md`、`result.json`（含 case_id、output_contract、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：页数与讲述时长匹配；每页一个主张且可回溯源材料；结论强度与证据匹配不夸大；背景铺垫与术语解释按听众调整；问答有引用页与备用页、口径一致。
+相比基础 Agent：页数与讲述时长匹配；每页一个主张且可回溯源材料；结论强度与证据匹配不夸大；背景铺垫与术语解释按听众调整；问答有引用页与备用页、口径一致。本轮针对 outcome=partial 做了端到端闭环强化（三案例全部产出基础交付物 + 交付文件清单 + 自查表）。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
