@@ -47,8 +47,10 @@ PDF/SVG/PNG 导出；字体嵌入、矢量、分辨率、画布尺寸检查；�
 ```json
 {
   "case_id": "<原样保留>",
+  "output_contract": "<原样保留全部字段>",
   "status": "success|partial|failed",
   "task_type": "apparatus-and-technical-route-drawing",
+  "deliverables": ["/app/output/figure.svg", "/app/output/figure.png", "/app/output/figure.pdf", "/app/output/structure_step_flow.md", "/app/output/source_map.md"],
   "result": {
     "components": [{"id": "", "name": "", "source": ""}],
     "steps": [{"no": 0, "name": "", "type": "main|parallel|loop|terminate", "source": ""}],
@@ -61,7 +63,19 @@ PDF/SVG/PNG 导出；字体嵌入、矢量、分辨率、画布尺寸检查；�
   "checks": {"components_traced": true, "order_correct": true, "flow_direction_correct": true, "route_phases_clear": true, "editable_and_exported": true}
 }
 ```
-保留 `output_contract` 全部字段。
+保留 `output_contract` 全部字段；`deliverables` 列出本案例实际产出的文件路径，供“完整性”直接核对。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 case_id、output_contract）、`/input/task.md`；定位并实际读取全部材料文件（装置清单/装配说明/工艺描述/论文方法段/PDF/模板/草图）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：真实读入材料抽取部件/接口/步骤/流向；真实运行绘图/导出命令并记录命令/退出码/日志；真实生成可编辑源文件与渲染预览。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：
+   ① 可编辑源文件 SVG（分层、文字可编辑）
+   ② 渲染预览 PNG/PDF
+   ③ 实体/关系/来源映射清单（`structure_step_flow.md` + `source_map.md`，可回溯来源）
+   ④ result.json（含 deliverables 路径列表）。
+   每个部件/接口/步骤/箭头/图元必须能回到来源材料；不编造来源不存在的内容；导出检查字体/分辨率/色彩。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 部件参数缺失/工艺描述歧义/接口冲突：标 uncertainty，不凭空补齐。
