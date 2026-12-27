@@ -49,6 +49,7 @@ description: 科研分析代码生成与执行：先读数据字典做字段对�
   "case_id": "<原样保留>",
   "status": "success|partial|failed",
   "task_type": "scientific-analysis-code-execution",
+  "deliverables": ["/app/output/analysis.py", "/app/output/requirements.txt", "/app/output/run.log", "/app/output/cleaned_data.csv", "/app/output/figure.png"],
   "result": {
     "field_map": [{"source": "", "semantic": "", "dtype": "", "unit": ""}],
     "script": "analysis.py",
@@ -63,7 +64,15 @@ description: 科研分析代码生成与执行：先读数据字典做字段对�
   "checks": {"fields_aligned": true, "actually_executed": true, "results_verified": true, "no_silent_error": true, "reproducible": true}
 }
 ```
-保留 `output_contract` 全部字段。
+`case_id` 原样复制自输入；`output_contract` 全部字段原样保留；`deliverables` 只列本案例实际产出的文件路径（用于完整性直接核对）。
+
+## 执行优先级与交付清单
+
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并**实际读取**全部材料文件（数据表/数据库快照/数据字典），逐条核对字段名、类型、单位、口径。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：数据→真实读入并计算；代码→真实运行并记录命令/退出码/日志；查询→真实连接并执行；图表→真实生成可编辑源文件与渲染预览。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 数据/结果文件（cleaned_data.csv、results.csv 等）② 处理/分析代码（analysis.py）③ run.log（命令+版本+退出码）④ 图表（如适用）⑤ 来源/字段/规则映射（field_map + 处理口径）⑥ result.json（含 deliverables）。数据口径先读字典，缺失不当 0、不静默删除，方法匹配设计。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 缺列/类型不符：报错定位，不静默跳过；必要时按字典补列或转人工。
