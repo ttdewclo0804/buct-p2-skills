@@ -41,14 +41,24 @@ description: 学术 PPT 生成与编辑：从论文/结果段落做内容取舍�
 按母版/字号/配色/页脚成稿；导出 PDF/PNG 校验字体、溢出、裁切。
 
 ### Phase 6：交付
-输出 `/app/output/`：`slides.pptx`、`slides.pdf`、`version_log.md`、`slide_source_map.md`、`result.json`。
+输出 `/app/output/`：`slides.pptx`（可编辑源文件）、`slides.pdf`（渲染预览）、`slides_preview/`（逐页 PNG 预览）、`version_log.md`（每轮改动 diff + 回退路径）、`slide_source_map.md`（页级证据映射：每页→论文图/表/段落/页码）、`speaker_notes.md`（讲解备注：与页面文字不重复）、`result.json`。
 
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
-  "case_id": "<原样保留>",
+  "case_id": "<原样复制自 /input/case.json>",
+  "output_contract": {"<逐项原样保留 /input/case.json 的 output_contract 全部字段>"},
   "status": "success|partial|failed",
   "task_type": "academic-slide-authoring-editing",
+  "deliverables": [
+    "slides.pptx",
+    "slides.pdf",
+    "slides_preview/slide_01.png",
+    "version_log.md",
+    "slide_source_map.md",
+    "speaker_notes.md",
+    "result.json"
+  ],
   "result": {
     "slide_plan": [{"no": 0, "role": "", "claim": "", "evidence": "", "source_loc": ""}],
     "edits": [{"round": 0, "page": 0, "change": "", "reason": ""}],
@@ -61,7 +71,14 @@ description: 学术 PPT 生成与编辑：从论文/结果段落做内容取舍�
   "checks": {"page_roles_clear": true, "numbers_consistent": true, "figure_mode_correct": true, "versions_recoverable": true, "template_and_export_intact": true}
 }
 ```
-保留 `output_contract` 全部字段。
+- `case_id` 必须原样复制自输入；`output_contract` 字段逐项原样保留；`deliverables` 列出本案例实际产出的文件路径（完整性可被直接核对）。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 case_id、output_contract）、`/input/task.md`；定位并实际读取全部材料文件（论文/结果段落/提纲、master/layout 模板、起始 deck、编辑指令、字体、听众/时长/页数约束）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证每个案例都产出可用的基础交付物（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：建页/编辑→真实读写 pptx；插图→真实区分可重绘与只能引用原图；版本→真实保存 diff 与可回退路径；渲染→真实导出 PDF/PNG 并检查字体/溢出/裁切。禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 可编辑 `slides.pptx`（真实套用母版/版式）② 渲染预览 `slides.pdf` + `slides_preview/`（逐页 PNG）③ 页级证据映射 `slide_source_map.md`（每页→论文图/表/段落/页码）④ 讲解备注 `speaker_notes.md`（与页面文字不重复）⑤ `version_log.md`（逐轮 diff + 回退路径）⑥ `result.json`。核心红线：内容取舍与页序正确；数字/术语/符号与论文一致；区分可重绘与只能引用图；版本可比对可回退；模板约束+导出不塌。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 论文缺图/图片为位图无法取数：引用原图并标来源，不编造数据。
