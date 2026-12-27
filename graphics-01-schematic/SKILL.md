@@ -49,6 +49,7 @@ description: 科研示意图生成与编辑：先提取实体与关系（含类�
   "case_id": "<原样保留>",
   "status": "success|partial|failed",
   "task_type": "scientific-schematic-drawing",
+  "deliverables": ["figure.svg", "figure.png", "figure.pdf", "entity_relation_list.md", "source_map.md", "result.json"],
   "result": {
     "entities": [{"id": "", "name": "", "type": "", "source": ""}],
     "relations": [{"from": "", "to": "", "type": "", "direction": "", "source": ""}],
@@ -60,7 +61,14 @@ description: 科研示意图生成与编辑：先提取实体与关系（含类�
   "checks": {"entities_traced": true, "relations_correct": true, "legend_consistent": true, "editable_source": true, "export_compliant": true}
 }
 ```
-保留 `output_contract` 全部字段。
+保留 `output_contract` 全部字段；`deliverables` 列出本案例实际产出的文件路径（相对 `/app/output`），须与磁盘文件逐一对应。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并实际读取全部材料文件（来源文字/数据表/草图/PDF/图面约束）。不依据文件名标签臆测来源内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：实体关系先抽取后画图，真实生成分层可编辑 SVG 与渲染预览 PNG/PDF；不用位图占位或"示例图"冒充正式交付。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 可编辑源文件 `figure.svg`（分层、文字可编辑）② 渲染预览 `figure.png`/`figure.pdf` ③ 实体/关系/数据映射清单（`entity_relation_list.md` + `source_map.md`，每个实体/箭头/图元可回溯来源）④ `result.json`。每个实体/箭头/图元必须能回到来源材料；不编造来源不存在的内容；导出检查字体/分辨率/色彩。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 来源缺失/描述矛盾/方向不明：标 uncertainty，不凭空补齐，不反向画箭头。
