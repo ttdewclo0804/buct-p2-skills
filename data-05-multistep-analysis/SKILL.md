@@ -43,6 +43,7 @@ description: 科研多步骤数据分析：先明确任务边界（读哪张表�
   "case_id": "<原样保留>",
   "status": "success|partial|failed",
   "task_type": "multistep-scientific-data-analysis",
+  "deliverables": ["/app/output/analysis.py", "/app/output/run.log", "/app/output/cleaned_data.csv", "/app/output/results.csv", "/app/output/figures/boxplot.png", "/app/output/report.md"],
   "result": {
     "analysis_plan": {"task": "", "inputs": [], "outputs": [], "boundary": ""},
     "field_map": [{"source": "", "semantic": "", "dtype": "", "unit": ""}],
@@ -56,7 +57,15 @@ description: 科研多步骤数据分析：先明确任务边界（读哪张表�
   "checks": {"boundary_defined": true, "steps_chained": true, "no_silent_data_loss": true, "numbers_single_sourced": true, "recoverable_on_failure": true}
 }
 ```
-保留 `output_contract` 全部字段。
+`case_id` 原样复制自输入；`output_contract` 全部字段原样保留；`deliverables` 只列本案例实际产出的文件路径（用于完整性直接核对）。
+
+## 执行优先级与交付清单
+
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；**先定任务边界**——明确读哪张表、算到哪列、输出什么，定位并实际读取全部材料文件（原始表/多表/数据库快照/数据字典）。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求/900s/16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 partial/uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：导入→清洗→统计→可视化→报告五段在同一环境真实串通，每步记录 input/rule/result/failure_state 与行数影响；数字从数据回算、同源回填，禁止只给文字建议或示例占位。
+4. **每案例交付文件清单**（全部落在 `/app/output`）：① 数据/结果文件（cleaned_data.csv、results.csv）与报告（report.md）② 处理/分析代码（analysis.py）③ run.log（命令+版本+退出码）④ 图表（figures/，如适用）⑤ 来源/字段/规则映射（field_map + 清洗规则与行数变化）⑥ result.json（含 deliverables）。数据口径先读字典，缺失不当 0、不静默删除，方法匹配设计。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 uncertainty/change_records，不静默。
 
 ## 异常处理
 - 空表/列缺失/类型不符/除零/编码错误：识别并记录失败步骤与原因，可回退到上一检查点。
