@@ -9,5 +9,5 @@
 输出：`figure.svg/pdf/png`、`panel_plan.md`、`source_map.md`、`result.json`（含 case_id、output_contract、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：问题/方法/结果/结论主线清晰；实体、关系、数值可回溯来源；图例-色阶-单位与数据一一对应；同输入稳定复现结构一致图稿；交付可编辑 SVG + 合规 PDF/PNG，非一张无法修改的位图。
+相比基础 Agent：问题/方法/结果/结论主线清晰；实体、关系、数值可回溯来源；图例-色阶-单位与数据一一对应；同输入稳定复现结构一致图稿；交付可编辑 SVG + 合规 PDF/PNG，非一张无法修改的位图。本轮针对 outcome=partial 做了端到端闭环强化（三案例全部产出基础交付物 + 交付文件清单 + 自查表）。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
