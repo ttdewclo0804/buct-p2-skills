@@ -9,5 +9,5 @@
 输出：`figures/`（PDF/SVG/PNG）、`plot_*.py`、`caption.md`、`result.json`（含 case_id、output_contract、honest status/sources/uncertainty/change_records）。
 
 ## 三、好效果
-相比基础 Agent：图型与数据结构匹配；轴/单位/图例/误差线口径正确；色盲友好与灰度可辨；矢量+300dpi 导出、字体嵌入、中文不乱码；每个视觉元素可沿代码回查到源数据，换台机器可复跑出同一张图。
+相比基础 Agent：图型与数据结构匹配；轴/单位/图例/误差线口径正确；色盲友好与灰度可辨；矢量+300dpi 导出、字体嵌入、中文不乱码；每个视觉元素可沿代码回查到源数据，换台机器可复跑出同一张图。本轮针对 outcome=partial 做了端到端闭环强化：三案例全部产出基础图件 + 每案例交付文件清单 + 执行自查表（resources/execution_checklist.md），并把 deliverables 写进 result.json 供直接核对完整性。
 （本文件为作品说明；正式三案例运行与对照由平台统一执行，本文不自述评测分数。）
