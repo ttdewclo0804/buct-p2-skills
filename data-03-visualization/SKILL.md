@@ -41,14 +41,16 @@ description: 科研数据可视化：先确认数据口径，按数据类型×�
 矢量 PDF/SVG + ≥300 dpi PNG；字体嵌入；中文/特殊符号不乱码；画布尺寸匹配栏宽；线宽与最小字号下限。
 
 ### Phase 6：一致性自检与交付
-用代码逐元素核对图上数值与源数据一致；输出 `/app/output/figures/`（图件）、`plot_*.py`、`caption.md`、`result.json`。
+用代码逐元素核对图上数值与源数据一致；输出 `/app/output/`：`figures/`（PDF/SVG/PNG 图件）、`plot_*.py`、`run.log`、`data_profile.md`、`chart_mapping.md`、`caption.md`、`result.json`（见下）。
 
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
   "case_id": "<原样保留>",
+  "output_contract": {"<字段名>": "<原样保留值>"},
   "status": "success|partial|failed",
   "task_type": "scientific-data-visualization",
+  "deliverables": ["/app/output/figures/*.pdf", "/app/output/figures/*.svg", "/app/output/figures/*.png", "/app/output/plot_*.py", "/app/output/run.log", "/app/output/data_profile.md", "/app/output/chart_mapping.md", "/app/output/caption.md", "/app/output/result.json"],
   "result": {
     "data_profile": {"n": 0, "fields": [], "unit": "", "missing_handled": "", "outliers_handled": ""},
     "chart_plan": [{"purpose": "", "data_type": "", "chosen_chart": "", "reason": "", "not_chosen": "", "not_chosen_reason": ""}],
@@ -61,7 +63,14 @@ description: 科研数据可视化：先确认数据口径，按数据类型×�
   "checks": {"chart_matches_data": true, "encoding_honest": true, "axes_labelled": true, "error_bars_defined": true, "colorblind_safe": true, "elements_match_source": true, "export_publication_ready": true}
 }
 ```
-保留 `output_contract` 全部字段。
+保留 `case_id` 与 `output_contract` 全部字段；`deliverables` 列出本案例实际产出的文件路径，便于直接核对完整性。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并**实际读取**全部数据表/数据字典/目标图意材料，确认字段单位、类型、缺失/异常/重复口径。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求 / 900s / 16384 tokens 内，优先保证**每个案例都产出可用的基础图件**（哪怕标 `partial` + uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：数据真实读入；绘图代码真实运行并记录命令/包版本/字体/退出码到 `run.log`；真实导出矢量与渲染预览，禁止只给“建议画什么图”的文字。
+4. **每案例交付文件清单**（全部落 `/app/output`）：① `figures/`（PDF/SVG 矢量 + ≥300dpi PNG 预览）② `plot_*.py`（绘图代码）③ `run.log`（命令+版本+字体+退出码）④ `data_profile.md`（数据口径：缺失/异常/重复处理记录）⑤ `chart_mapping.md`（图型选择+编码映射+误差线口径+来源映射）⑥ `caption.md` + `result.json`。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 `uncertainty`/`change_records`，不静默。核心顺序：图型匹配数据 → 位置/长度优先于面积/角度 → 误差线写清口径 → 色盲友好+灰度可辨 → 矢量+300dpi 导出 → 逐元素与源数据一致。
 
 ## 异常处理
 - 缺失/异常口径不明：标 uncertainty，不静默处理。
