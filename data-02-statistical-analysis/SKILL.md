@@ -47,14 +47,16 @@ description: 统计分析与结果解读：先读数据字典与字段口径，�
 把统计结论翻译为可判断表述：差异大小、方向、确定度、剩余不确定性、需人工确认项；写 `/app/output/report.md`。
 
 ### Phase 6：可复现交付
-输出 `cleaned_data.csv`、`analysis.py`、`run.log`（含包版本、随机种子、命令）、`results.json`（见下）。
+输出 `/app/output/`：`cleaned_data.csv`、`results.csv`、`analysis.py`、`run.log`（含包版本、随机种子、命令、退出码）、`field_mapping.md`（来源/字段/规则映射）、`report.md`、`figures/`（如适用）、`result.json`（见下）。
 
 ## 输出契约（`/app/output/result.json`）
 ```json
 {
   "case_id": "<原样保留>",
+  "output_contract": {"<字段名>": "<原样保留值>"},
   "status": "success|partial|failed",
   "task_type": "statistical-analysis-interpretation",
+  "deliverables": ["/app/output/cleaned_data.csv", "/app/output/results.csv", "/app/output/analysis.py", "/app/output/run.log", "/app/output/field_mapping.md", "/app/output/report.md", "/app/output/figures/*.png", "/app/output/result.json"],
   "result": {
     "field_spec": [{"field": "", "semantic": "", "dtype": "", "unit": "", "allowed": []}],
     "preprocessing": {"n_before": 0, "n_after": 0, "missing_handled": [], "outliers": [], "duplicates_merged": []},
@@ -68,7 +70,14 @@ description: 统计分析与结果解读：先读数据字典与字段口径，�
   "checks": {"dictionary_read": true, "no_silent_data_change": true, "method_matches_design": true, "assumptions_checked": true, "effect_size_and_ci_present": true, "reproducible": true}
 }
 ```
-保留 `output_contract` 全部字段。
+保留 `case_id` 与 `output_contract` 全部字段；`deliverables` 列出本案例实际产出的文件路径，便于直接核对完整性。
+
+## 执行优先级与交付清单
+1. **先读实际输入（铁律）**：先 `ls /input`、`ls /app`；读 `/input/case.json`（取 `case_id`、`output_contract`）、`/input/task.md`；定位并**实际读取**全部数据表/数据字典/数据库文件，确认字段语义、单位（μg vs mg）、类型与取值口径。不依据文件名标签臆测内容，不依据错误领域标签补造数据。
+2. **三案例都要闭环**：预算 64 请求 / 900s / 16384 tokens 内，优先保证**每个案例都产出可用的基础交付物**（哪怕标 `partial` + uncertainty），再回头增强单个案例；禁止在一个案例上耗尽预算导致其他案例空白。
+3. **真实执行**：数据真实读入并计算（不写示例占位）；代码真实运行并记录命令/包版本/随机种子/退出码到 `run.log`；图表真实生成源文件与预览。
+4. **每案例交付文件清单**（全部落 `/app/output`）：① `cleaned_data.csv`（清洗后数据）+ `results.csv`（统计结果表）② `analysis.py`（处理/统计代码）③ `run.log`（命令+版本+种子+退出码）④ `figures/`（描述/推断图，如适用）⑤ `field_mapping.md`（来源/字段/规则映射：字典映射+清洗规则+检验选择依据）⑥ `result.json`。数据口径先读字典，缺失不当 0、不静默删除，方法匹配设计。
+5. **交付前自查**：逐项勾选 `resources/execution_checklist.md`；未满足项如实写进 `uncertainty`/`change_records`，不静默。核心顺序：先读数据字典 → 缺失不当 0 → 先做正态/方差齐性假设检验 → 方法匹配设计 → 多重比较校正 → p+效应量+置信区间 → 区分统计显著与实际意义。
 
 ## 异常处理
 - 样本量过小/组内方差为 0/缺失率过高：标 `uncertainty`，用适用方法或 `partial` 说明限制，不硬算。
